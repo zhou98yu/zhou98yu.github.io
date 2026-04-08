@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周宇 | 个人作品集</title>
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+        body {
+            background-color: #f7f7f7;
+            color: #2a2a2a;
+            line-height: 1.6;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            text-align: center;
+            margin: 60px 0 40px;
+        }
+        h1 {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #111;
+        }
+        .section {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+        }
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: #222;
+        }
+        .section-title i {
+            color: #4a6cf7;
+        }
+        .video-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+        .card {
+            border-radius: 12px;
+            overflow: hidden;
+            background: #fafbfc;
+            padding: 20px;
+        }
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a6cf7;
+            margin-bottom: 20px;
+        }
+        .video-item {
+            margin-bottom: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            transform-origin: center;
+            cursor: pointer;
+            position: relative; /* 新增：为封面文字定位 */
+        }
+        /* 新增：视频封面文字样式 */
+        .video-item::before {
+            content: attr(data-video-name); /* 读取自定义属性作为封面文字 */
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+            pointer-events: none; /* 不影响点击事件 */
+        }
+        .video-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 25px rgba(0,0,0,0.1);
+        }
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            background: #000;
+            border-radius: 10px;
+        }
+        /* 新增：弹窗视频自适应样式 */
+        .modal-video {
+            width: 100%;
+            height: auto;
+            max-height: 90vh; /* 限制最大高度为视口90% */
+            object-fit: contain; /* 保持视频比例 */
+        }
+
+        /* 图片网格布局：一行 3 张 */
+        .image-gallery {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+        }
+
+        /* 图片容器样式（和视频统一） */
+        .image-item {
+            margin-bottom: 0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .image-item img {
+            width: 100%;
+            display: block;
+            border-radius: 12px;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+        .image-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #888;
+            font-size: 14px;
+        }
+
+        /* ========== 视频弹窗 ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-content {
+            width: 90%;
+            max-width: 1000px;
+            position: relative;
+        }
+        .close-btn {
+            position: absolute;
+            top: -50px;
+            right: 0;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        /* ========== 图片弹窗 ========== */
+        #imageModal .modal-content {
+            max-width: 90%;
+            max-height: 90vh;
+        }
+        .modal-image {
+            max-width: 100%;
+            max-height: 90vh;
+            border-radius: 8px;
+            object-fit: contain;
+        }
+
+        /* ========== 新增：文本板块样式 ========== */
+        .text-section {
+            background: linear-gradient(135deg, #f5f7ff 0%, #e8edff 100%);
+            border-radius: 16px;
+            padding: 60px 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .text-section::before {
+            content: """;
+            position: absolute;
+            top: -20px;
+            left: 20px;
+            font-size: 180px;
+            color: rgba(74, 108, 247, 0.1);
+            font-family: 'Times New Roman', serif;
+            font-weight: bold;
+            z-index: 0;
+        }
+        .quote-content {
+            position: relative;
+            z-index: 1;
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .quote-text {
+            font-size: 22px;
+            line-height: 1.8;
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        .quote-author {
+            font-size: 18px;
+            color: #4a6cf7;
+            font-weight: 600;
+            text-align: right;
+        }
+
+        @media (max-width: 768px) {
+            .video-categories,
+            .image-gallery {
+                grid-template-columns: 1fr;
+            }
+            .section {
+                padding: 25px;
+            }
+            .video-item:hover,
+            .image-item:hover {
+                transform: scale(1.01);
+            }
+            /* 适配移动端封面文字大小 */
+            .video-item::before {
+                font-size: 18px;
+            }
+            /* 适配移动端文本板块 */
+            .text-section {
+                padding: 40px 25px;
+            }
+            .quote-text {
+                font-size: 18px;
+            }
+            .quote-author {
+                font-size: 16px;
+            }
+            .text-section::before {
+                font-size: 120px;
+                top: -10px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>周宇的作品集</h1>
+</header>
+
+<!-- 新增：文本板块 -->
+<section class="text-section">
+    <div class="quote-content">
+        <p class="quote-text">相关视频发布账号：@无糖·龚小姐的店；@服装人南岚挺忙；@龚小姐的店</p>
+    </div>
+</section>
+
+<!-- 视频作品 -->
+<section class="section">
+    <div class="section-title">
+        <i class="fa-solid fa-video"></i>
+        视频作品
+    </div>
+    <div class="video-categories">
+        <div class="card">
+            <div class="card-title"><i class="fa-solid fa-microphone-lines"></i>口播剪辑</div>
+            <!-- 新增：data-video-name 属性设置封面文字 -->
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%911.mp4" data-video-name="视频1">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%911.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%912.mp4" data-video-name="视频2">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%912.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%913.mp4" data-video-name="视频3">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E5%8F%A3%E6%92%AD%E5%89%AA%E8%BE%913.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="fa-solid fa-arrow-trend-up"></i>信息流剪辑</div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%911.mp4" data-video-name="视频1">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%911.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%912.mp4" data-video-name="视频2">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%912.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%913.mp4" data-video-name="视频3">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E4%BF%A1%E6%81%AF%E6%B5%81%E5%89%AA%E8%BE%913.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="fa-solid fa-puzzle-piece"></i>软件推广剪辑</div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF1.mp4" data-video-name="视频1">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF1.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF2.mp4" data-video-name="视频2">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF2.mp4" type="video/mp4">
+                </video>
+            </div>
+            <div class="video-item" data-video="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF3.mp4" data-video-name="视频3">
+                <video controlsList="nodownload" poster="https://picsum.photos/800/450" preload="none" muted>
+                    <source src="https://gitee.com/zhouyu2022work/portfolio/blob/master/video/%E8%BD%AF%E4%BB%B6%E6%8E%A8%E5%B9%BF3.mp4" type="video/mp4">
+                </video>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 图片作品（弹窗效果 + 一行3张网格） -->
+<section class="section">
+    <div class="section-title">
+        <i class="fa-solid fa-image"></i>
+        图片作品
+    </div>
+    <div class="image-gallery">
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/1.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/1.jpg" alt="精修作品1">
+        </div>
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/2.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/2.jpg" alt="精修作品2">
+        </div>
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/3.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/3.jpg" alt="精修作品3">
+        </div>
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/4.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/4.jpg" alt="精修作品4">
+        </div>
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/5.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/5.jpg" alt="精修作品5">
+        </div>
+        <div class="image-item" data-image="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/7.jpg">
+            <img src="https://gitee.com/zhouyu2022work/portfolio/blob/master/picture/7.jpg" alt="精修作品6">
+        </div>
+    </div>
+</section>
+
+<!-- 视频弹窗 -->
+<div class="modal" id="videoModal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <video class="modal-video" controls autoplay></video>
+    </div>
+</div>
+
+<!-- 图片弹窗 -->
+<div class="modal" id="imageModal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <img class="modal-image" src="" alt="预览图">
+    </div>
+</div>
+
+<footer>
+    © 2026 作品集
+</footer>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // ============== 视频弹窗 ==============
+        const videoModal = document.getElementById('videoModal');
+        const modalVideo = videoModal.querySelector('.modal-video');
+        const videoClose = videoModal.querySelector('.close-btn');
+        const videoItems = document.querySelectorAll('.video-item');
+
+        videoItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const src = item.getAttribute('data-video');
+                modalVideo.src = src;
+                videoModal.classList.add('show');
+            });
+        });
+
+        // ============== 图片弹窗 ==============
+        const imageModal = document.getElementById('imageModal');
+        const modalImage = imageModal.querySelector('.modal-image');
+        const imageClose = imageModal.querySelector('.close-btn');
+        const imageItems = document.querySelectorAll('.image-item');
+
+        imageItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const src = item.getAttribute('data-image');
+                modalImage.src = src;
+                imageModal.classList.add('show');
+            });
+        });
+
+        // ============== 关闭通用逻辑 ==============
+        function closeVideoModal() {
+            videoModal.classList.remove('show');
+            modalVideo.pause();
+            modalVideo.src = '';
+        }
+        function closeImageModal() {
+            imageModal.classList.remove('show');
+            modalImage.src = '';
+        }
+
+        // 关闭按钮
+        videoClose.addEventListener('click', closeVideoModal);
+        imageClose.addEventListener('click', closeImageModal);
+
+        // 点击空白关闭
+        videoModal.addEventListener('click', e => e.target === videoModal && closeVideoModal());
+        imageModal.addEventListener('click', e => e.target === imageModal && closeImageModal());
+        
+        // 优化：按ESC键关闭弹窗
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeVideoModal();
+                closeImageModal();
+            }
+        });
+    });
+</script>
+</body>
+</html>
